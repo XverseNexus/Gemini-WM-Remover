@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-video-engine.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@pilio/gemini-watermark-remover": "^1.0.29",
+    "@pilio/gemini-watermark-remover": "1.0.47",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

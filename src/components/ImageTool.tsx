@@ -25,7 +25,8 @@ export default function ImageTool() {
       setResult(await removeFromFile(file))
     } catch (e) {
       console.error(e)
-      setError("Processing failed. Try the original Gemini image (not a screenshot).")
+      const msg = e instanceof Error ? e.message : String(e)
+      setError(`Processing failed: ${msg}`)
     } finally {
       setBusy(false)
     }

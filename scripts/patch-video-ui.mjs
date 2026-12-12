@@ -3,7 +3,8 @@
 //   - advanced settings / video info / detection panels chhupte hain
 //   - video load hote hi export apne aap start hota hai
 //   - parent page se file receive karta hai (ek hi dropzone) aur iframe ki height parent ko bhejta hai
-// Owner ke liye debug mode: /video-engine/video-preview?debug=1  (sab controls dikhte hain, auto-start band)
+// Owner ke liye debug mode: /video-engine/video-preview?debug=1  (sab controls dikhte hain, auto-start band,
+// aur tumhari slider values export ke time overwrite nahi hoti)
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -31,6 +32,8 @@ const HEAD_SNIPPET = `
     var c = document.documentElement.classList;
     if (p.get("debug") !== "1") c.add("clean");
     if (p.get("embed") === "1") c.add("embed");
+    // Debug mode: export shuru hote hi engine ka auto-preset slider values ko overwrite na kare
+    if (p.get("debug") === "1") window.__gwrManual = true;
   })();
 </script>
 <style>
@@ -104,7 +107,8 @@ const BODY_SNIPPET = `
       var shell = document.querySelector(".shell");
       var postHeight = function () {
         if (window.parent === window || !shell) return;
-        var h = Math.ceil(shell.getBoundingClientRect().height);
+        // body.scrollHeight shell se bahar nikle hue overflow ko bhi gin leta hai (iframe scrollbar fix)
+        var h = Math.ceil(Math.max(shell.getBoundingClientRect().height, document.body.scrollHeight)) + 4;
         window.parent.postMessage({ type: "gwr-height", height: h }, location.origin);
       };
       if (window.ResizeObserver && shell) new ResizeObserver(postHeight).observe(shell);
@@ -134,6 +138,21 @@ let js = await readFile(jsPath, "utf8")
 js = replaceOnce(js, "Video loaded. Click export to use AI watermark removal.", "Video loaded. Starting watermark removal...", "video loaded message")
 js = replaceOnce(js, "Images are handled in the Image tab.", "Images are processed on the main page.", "image hint 1")
 js = replaceOnce(js, "Please use the Image tab.", "Please drop images on the main page.", "image hint 2")
+
+// Debug/manual mode: export ke start me engine apna auto-preset controls pe laga deta tha
+// (user ki slider values mit jaati thi). Manual flag ho to wo skip hota hai.
+js = replaceOnce(
+  js,
+  "if(r)Bl(r.detection,r.metadata,{silent:!0});else{",
+  "if(r)window.__gwrManual||Bl(r.detection,r.metadata,{silent:!0});else{",
+  "manual preset skip 1"
+)
+js = replaceOnce(
+  js,
+  "Bl(h.detection,h.metadata,{silent:!0})}y1();",
+  "window.__gwrManual||Bl(h.detection,h.metadata,{silent:!0})}y1();",
+  "manual preset skip 2"
+)
 await writeFile(jsPath, js, "utf8")
 
 console.log("Video UI patched: clean mode, auto-start, parent file handoff")

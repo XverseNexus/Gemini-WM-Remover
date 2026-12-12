@@ -1,0 +1,139 @@
+// copy-video-engine.mjs ke BAAD chalta hai.
+// Engine page ko "clean mode" deta hai: user ko sirf video dalna hai, baaki AI khud karta hai.
+//   - advanced settings / video info / detection panels chhupte hain
+//   - video load hote hi export apne aap start hota hai
+//   - parent page se file receive karta hai (ek hi dropzone) aur iframe ki height parent ko bhejta hai
+// Owner ke liye debug mode: /video-engine/video-preview?debug=1  (sab controls dikhte hain, auto-start band)
+import { readFile, writeFile } from "node:fs/promises"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const dest = path.join(root, "dist", "video-engine")
+const pagePath = path.join(dest, "video-preview.html")
+const jsPath = path.join(dest, "video-app.js")
+
+function replaceOnce(text, from, to, label) {
+  if (!text.includes(from)) {
+    console.error(`patch-video-ui: anchor not found (${label}). Build stopped so a broken page is not deployed.`)
+    process.exit(1)
+  }
+  return text.replace(from, () => to)
+}
+
+// ---------------------------------------------------------------------------
+// HEAD: mode classes (flash se bachne ke liye sabse pehle) + CSS
+// ---------------------------------------------------------------------------
+const HEAD_SNIPPET = `
+<script>
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var c = document.documentElement.classList;
+    if (p.get("debug") !== "1") c.add("clean");
+    if (p.get("embed") === "1") c.add("embed");
+  })();
+</script>
+<style>
+  html.clean header,
+  html.clean .auto-summary,
+  html.clean .note,
+  html.clean #detectBtn,
+  html.clean #resetBtn,
+  html.clean .adv,
+  html.clean .panel:has(#metadata),
+  html.clean .panel:has(#detection),
+  html.clean .panel:has(#autoPresetSummary) > .panel-head { display: none !important; }
+
+  html.embed body { min-height: 0; background: transparent; }
+  html.embed .shell { width: 100%; padding: 0 0 8px; }
+  html.embed #dropzone { display: none !important; }
+</style>
+`
+
+// ---------------------------------------------------------------------------
+// BODY: file handoff + auto start + resize
+// ---------------------------------------------------------------------------
+const BODY_SNIPPET = `
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var embed = params.get("embed") === "1";
+    var debug = params.get("debug") === "1";
+    var fileInput = document.getElementById("fileInput");
+    var status = document.getElementById("status");
+    var processBtn = document.getElementById("processBtn");
+
+    // 1) Parent page se file receive karo (ek hi dropzone ke liye)
+    window.addEventListener("message", function (e) {
+      if (e.origin !== location.origin) return;
+      var d = e.data;
+      if (!d || d.type !== "gwr-file" || !d.file || !fileInput) return;
+      try {
+        var dt = new DataTransfer();
+        dt.items.add(d.file);
+        fileInput.files = dt.files;
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      } catch (err) {
+        console.error("File handoff failed", err);
+      }
+    });
+
+    // 2) Video load hote hi export automatically start (debug mode me band)
+    if (!debug && status && processBtn) {
+      var armed = false;
+      var loaded = /^(Video loaded|\\u89c6\\u9891\\u5df2\\u8f7d\\u5165)/;
+      new MutationObserver(function () {
+        var text = (status.textContent || "").trim();
+        if (loaded.test(text)) {
+          if (armed) return;
+          armed = true;
+          setTimeout(function () {
+            if (!processBtn.disabled) processBtn.click();
+          }, 300);
+        } else {
+          armed = false;
+        }
+      }).observe(status, { childList: true, characterData: true, subtree: true });
+    }
+
+    // 3) Embedded mode: height parent ko bhejo, aur browser ko file open karne se roko
+    if (embed) {
+      document.addEventListener("dragover", function (e) { e.preventDefault(); });
+      document.addEventListener("drop", function (e) { e.preventDefault(); });
+
+      var shell = document.querySelector(".shell");
+      var postHeight = function () {
+        if (window.parent === window || !shell) return;
+        var h = Math.ceil(shell.getBoundingClientRect().height);
+        window.parent.postMessage({ type: "gwr-height", height: h }, location.origin);
+      };
+      if (window.ResizeObserver && shell) new ResizeObserver(postHeight).observe(shell);
+      window.addEventListener("load", postHeight);
+    }
+  })();
+</script>
+`
+
+// ---------------------------------------------------------------------------
+// Apply
+// ---------------------------------------------------------------------------
+let html = await readFile(pagePath, "utf8")
+html = replaceOnce(html, "</head>", `${HEAD_SNIPPET}</head>`, "</head>")
+html = replaceOnce(html, '<script src="video-app.js"></script>', `<script src="video-app.js"></script>${BODY_SNIPPET}`, "video-app.js script tag")
+html = replaceOnce(
+  html,
+  "Videos are processed on this page (use the Image tab for images). A 10-second 1080p MP4 works best in this MVP.",
+  "Drop a video here. Everything is processed inside your browser.",
+  "dropzone text"
+)
+html = replaceOnce(html, "Export video without watermark", "Remove watermark", "export button label")
+await writeFile(pagePath, html, "utf8")
+
+// JS messages: purane "Image tab" / "click export" wording ko naye flow ke hisaab se badlo
+let js = await readFile(jsPath, "utf8")
+js = replaceOnce(js, "Video loaded. Click export to use AI watermark removal.", "Video loaded. Starting watermark removal...", "video loaded message")
+js = replaceOnce(js, "Images are handled in the Image tab.", "Images are processed on the main page.", "image hint 1")
+js = replaceOnce(js, "Please use the Image tab.", "Please drop images on the main page.", "image hint 2")
+await writeFile(jsPath, js, "utf8")
+
+console.log("Video UI patched: clean mode, auto-start, parent file handoff")

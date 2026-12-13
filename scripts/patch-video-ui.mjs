@@ -1,7 +1,8 @@
 // copy-video-engine.mjs ke BAAD chalta hai.
 // Engine page ko "clean mode" deta hai: user ko sirf video dalna hai, baaki AI khud karta hai.
 //   - advanced settings / video info / detection panels chhupte hain
-//   - video load hote hi export apne aap start hota hai
+//   - video load hote hi export apne aap start hota hai (Remove watermark button chhupa rehta hai,
+//     sirf tab dikhta hai jab auto-start 4 sec me na chale; Stop button sirf processing ke time dikhta hai)
 //   - parent page se file receive karta hai (ek hi dropzone) aur iframe ki height parent ko bhejta hai
 //   - phones pe "Save / Share" button (iOS: share sheet se Photos me save)
 // Owner ke liye debug mode: /video-engine/video-preview?debug=1  (sab controls dikhte hain, auto-start band,
@@ -43,6 +44,8 @@ const HEAD_SNIPPET = `
   html.clean .note,
   html.clean #detectBtn,
   html.clean #resetBtn,
+  html.clean:not(.manual-start) #processBtn,
+  html.clean #cancelBtn:disabled,
   html.clean .adv,
   html.clean .panel:has(#metadata),
   html.clean .panel:has(#detection),
@@ -94,8 +97,15 @@ const BODY_SNIPPET = `
           setTimeout(function () {
             if (!processBtn.disabled) processBtn.click();
           }, 300);
+          // Safety net: agar 4 sec me start nahi hua, to manual button dikha do (user phans na jaye)
+          setTimeout(function () {
+            if (loaded.test((status.textContent || "").trim())) {
+              document.documentElement.classList.add("manual-start");
+            }
+          }, 4300);
         } else {
           armed = false;
+          document.documentElement.classList.remove("manual-start");
         }
       }).observe(status, { childList: true, characterData: true, subtree: true });
     }

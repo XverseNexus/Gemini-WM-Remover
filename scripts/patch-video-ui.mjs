@@ -3,6 +3,7 @@
 //   - advanced settings / video info / detection panels chhupte hain
 //   - video load hote hi export apne aap start hota hai
 //   - parent page se file receive karta hai (ek hi dropzone) aur iframe ki height parent ko bhejta hai
+//   - phones pe "Save / Share" button (iOS: share sheet se Photos me save)
 // Owner ke liye debug mode: /video-engine/video-preview?debug=1  (sab controls dikhte hain, auto-start band,
 // aur tumhari slider values export ke time overwrite nahi hoti)
 import { readFile, writeFile } from "node:fs/promises"
@@ -114,6 +115,53 @@ const BODY_SNIPPET = `
       if (window.ResizeObserver && shell) new ResizeObserver(postHeight).observe(shell);
       window.addEventListener("load", postHeight);
     }
+
+    // 4) Phones: share sheet se save (iOS "Save Video" -> Photos). Download link waisa hi rehta hai.
+    var dl = document.getElementById("downloadBtn");
+    var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    var canShareVideo = false;
+    try {
+      canShareVideo = !!(navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [new File(["x"], "a.mp4", { type: "video/mp4" })] }));
+    } catch (err) {}
+    if (dl && coarse && canShareVideo) {
+      var shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.id = "shareBtn";
+      shareBtn.className = dl.className;
+      shareBtn.style.gridColumn = "1 / -1";
+      shareBtn.textContent = "Save / Share";
+      shareBtn.setAttribute("aria-disabled", "true");
+      dl.insertAdjacentElement("afterend", shareBtn);
+
+      var sharedFile = null;
+      var prepared = "";
+      var syncShare = function () {
+        var ready = dl.getAttribute("aria-disabled") === "false" && /^blob:/.test(dl.href || "");
+        shareBtn.setAttribute("aria-disabled", ready ? "false" : "true");
+        if (!ready) { sharedFile = null; prepared = ""; return; }
+        if (prepared === dl.href) return;
+        prepared = dl.href;
+        var fileName = dl.getAttribute("download") || "video-clean.mp4";
+        // File pehle se tayyar rakhte hain, taaki click pe share turant khule (iOS ko user gesture chahiye)
+        try {
+          fetch(dl.href)
+            .then(function (r) { return r.blob(); })
+            .then(function (b) { sharedFile = new File([b], fileName, { type: b.type || "video/mp4" }); })
+            .catch(function () { sharedFile = null; });
+        } catch (err) {
+          sharedFile = null;
+        }
+      };
+      new MutationObserver(syncShare).observe(dl, {
+        attributes: true,
+        attributeFilter: ["href", "aria-disabled", "download"]
+      });
+      shareBtn.addEventListener("click", function () {
+        if (shareBtn.getAttribute("aria-disabled") === "true" || !sharedFile) return;
+        navigator.share({ files: [sharedFile], title: "Cleaned video" }).catch(function () {});
+      });
+    }
   })();
 </script>
 `
@@ -153,6 +201,18 @@ js = replaceOnce(
   "window.__gwrManual||Bl(h.detection,h.metadata,{silent:!0})}y1();",
   "manual preset skip 2"
 )
+js = replaceOnce(
+  js,
+  "This browser does not support WebCodecs. Please use a recent Chrome or Edge.",
+  "This browser does not support video processing. Please use a recent Chrome, Edge or Safari (16.4+).",
+  "webcodecs message"
+)
+js = replaceOnce(
+  js,
+  "This browser does not support WebCodecs H.264/AVC encoding. Please use a recent Chrome or Edge.",
+  "This device cannot encode H.264 video in the browser. Try a recent Chrome, Edge or Safari (16.4+).",
+  "h264 message"
+)
 await writeFile(jsPath, js, "utf8")
 
-console.log("Video UI patched: clean mode, auto-start, parent file handoff")
+console.log("Video UI patched: clean mode, auto-start, parent file handoff, mobile share")

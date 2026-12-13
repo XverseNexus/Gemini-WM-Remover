@@ -13,9 +13,23 @@ export default function App() {
       <main className="mx-auto max-w-4xl px-4 py-8">
         <Tool />
 
-        <p className="mt-10 text-center text-xs text-gray-400">
-          Removes only the visible Gemini watermark. Invisible SynthID is not removed.
-        </p>
+        <footer className="mt-10 space-y-3 text-center text-xs text-gray-400">
+          <p>
+            Removes only the visible Gemini watermark. Invisible SynthID is not removed. Use only on
+            content you created or have the right to edit.
+          </p>
+          <p>
+            <a href="/privacy.html" className="underline hover:text-gray-600">Privacy</a>
+            {" · "}
+            <a href="/terms.html" className="underline hover:text-gray-600">Terms</a>
+            {" · "}
+            <a href="/credits.html" className="underline hover:text-gray-600">Credits</a>
+          </p>
+          <p>
+            Independent tool, not affiliated with or endorsed by Google. Gemini and Veo are
+            trademarks of Google LLC.
+          </p>
+        </footer>
       </main>
     </div>
   )

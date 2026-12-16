@@ -1,44 +1,132 @@
-const hasWebCodecs =
-  typeof window !== "undefined" && "VideoDecoder" in window && "VideoEncoder" in window
-const isMobile =
-  typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import Dropzone from "./Dropzone"
+import {
+  checkVideoSupport,
+  isMobileDevice,
+  isTouchDevice,
+  probeVideo,
+  videoWarnings,
+  type VideoSupport,
+} from "../lib/device"
 
-const ENGINE_URL = "/video-engine/video-preview.html"
+const ENGINE_URL = "/video-engine/video-preview.html?embed=1"
+
+type VideoJob = { file: File; key: number }
 
 export default function VideoTool() {
-  const unsupported = isMobile || !hasWebCodecs
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const mobile = useMemo(() => isMobileDevice(), [])
+  const touch = useMemo(() => isTouchDevice(), [])
+
+  const [videoSupport, setVideoSupport] = useState<VideoSupport | null>(null)
+  const [error, setError] = useState<ReactNode>(null)
+  const [video, setVideo] = useState<VideoJob | null>(null)
+  const [warnings, setWarnings] = useState<string[]>([])
+  const [frameHeight, setFrameHeight] = useState(700)
+
+  // Device ki video capability ek baar check karo
+  useEffect(() => {
+    void checkVideoSupport().then(setVideoSupport)
+  }, [])
+
+  // Video engine page apni height bhejta hai, taaki iframe me scrollbar na aaye
+  useEffect(() => {
+    function onMessage(e: MessageEvent) {
+      if (e.origin !== window.location.origin) return
+      if (e.source !== iframeRef.current?.contentWindow) return
+      if (e.data?.type === "gwr-height" && typeof e.data.height === "number") {
+        setFrameHeight(Math.max(420, Math.ceil(e.data.height)))
+      }
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [])
+
+  async function runVideo(file: File) {
+    const support = videoSupport ?? (await checkVideoSupport())
+    if (!support.ok) {
+      setVideo(null)
+      setWarnings([])
+      setError(
+        <>
+          {support.reason ?? "Video is not supported on this device."} Images still work everywhere:
+          try the <a href="/image" className="font-medium underline">Image Remover</a>.
+        </>
+      )
+      return
+    }
+    const probe = await probeVideo(file)
+    setWarnings(videoWarnings(file, probe, mobile))
+    setFrameHeight(700)
+    setVideo({ file, key: Date.now() })
+  }
+
+  function handleFile(file: File) {
+    setError(null)
+    if (file.type.startsWith("video/")) {
+      void runVideo(file)
+    } else if (file.type.startsWith("image/")) {
+      setError(
+        <>
+          This looks like an image. Please use the{" "}
+          <a href="/image" className="font-medium underline">Image Remover</a>.
+        </>
+      )
+    } else {
+      setError("Please choose a video (MP4, WebM or MOV).")
+    }
+  }
+
+  // Iframe load hote hi video file engine ko bhej do
+  function sendFileToEngine() {
+    if (!video) return
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: "gwr-file", file: video.file },
+      window.location.origin
+    )
+  }
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
-        <strong>Video processing is Beta.</strong> Please use Desktop Chrome or Edge only.
-        Recommended file size &lt;100MB.
-      </div>
+    <div className="space-y-6">
+      <Dropzone
+        accept="video/*"
+        title={touch ? "Tap to choose your Gemini or Veo video" : "Drop your Gemini or Veo video here"}
+        hint={`${touch ? "" : "or click to browse. "}AI does the rest. Processed on your device, never uploaded.`}
+        onFile={handleFile}
+      />
 
-      {unsupported ? (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
-          This browser/device does not support video processing. Please open this page on
-          Desktop Chrome or Edge.
-        </div>
+      {videoSupport && !videoSupport.ok ? (
+        <p className="rounded-lg bg-gray-100 p-3 text-center text-sm text-gray-700">
+          <strong>Video is not available on this device:</strong> {videoSupport.reason}{" "}
+          <a href="/image" className="font-medium underline">Image Remover</a> works everywhere.
+        </p>
       ) : (
-        <>
+        <p className="rounded-lg bg-amber-50 p-3 text-center text-sm text-amber-900">
+          <strong>Video processing is Beta.</strong> Works best on desktop Chrome or Edge. Phones:
+          Chrome (Android) or Safari 16.4+ (iPhone), short clips under 60MB. The first video
+          downloads about 40MB of AI files once.
+        </p>
+      )}
+
+      {error && <p className="rounded-lg bg-red-50 p-3 text-center text-red-700">{error}</p>}
+
+      {video && (
+        <div className="space-y-3">
+          {warnings.map((w) => (
+            <p key={w} className="rounded-lg bg-yellow-50 p-3 text-center text-sm text-yellow-800">
+              {w}
+            </p>
+          ))}
           <iframe
+            key={video.key}
+            ref={iframeRef}
             src={ENGINE_URL}
+            onLoad={sendFileToEngine}
             title="Video watermark remover"
-            className="h-[1100px] w-full rounded-xl border"
+            style={{ height: frameHeight }}
+            className="w-full rounded-xl border-0"
           />
-          <p className="text-center text-sm text-gray-500">
-            Layout cramped?{" "}
-            <a
-              href={ENGINE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-blue-600 underline"
-            >
-              Open the video tool in a full page
-            </a>
-          </p>
-        </>
+        </div>
       )}
     </div>
   )

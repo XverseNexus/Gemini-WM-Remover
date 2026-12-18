@@ -91,41 +91,45 @@ export default function VideoTool() {
       <Dropzone
         accept="video/*"
         title={touch ? "Tap to choose your Gemini or Veo video" : "Drop your Gemini or Veo video here"}
-        hint={`${touch ? "" : "or click to browse. "}AI does the rest. Processed on your device, never uploaded.`}
+        hint={`${touch ? "" : "or click to browse · "}processed on your device, never uploaded`}
         onFile={handleFile}
       />
 
       {videoSupport && !videoSupport.ok ? (
-        <p className="rounded-lg bg-gray-100 p-3 text-center text-sm text-gray-700">
-          <strong>Video is not available on this device:</strong> {videoSupport.reason}{" "}
-          <a href="/image" className="font-medium underline">Image Remover</a> works everywhere.
+        <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-sm text-mist-300">
+          <strong className="text-white">Video is not available on this device:</strong> {videoSupport.reason}{" "}
+          <a href="/image" className="font-medium text-gold-400 underline">Image Remover</a> works everywhere.
         </p>
       ) : (
-        <p className="rounded-lg bg-amber-50 p-3 text-center text-sm text-amber-900">
-          <strong>Video processing is Beta.</strong> Works best on desktop Chrome or Edge. Phones:
-          Chrome (Android) or Safari 16.4+ (iPhone), short clips under 60MB. The first video
+        <p className="rounded-xl border border-gold-500/30 bg-gold-500/[0.06] p-3 text-center text-sm text-gold-200">
+          <strong className="text-gold-300">Video is in Beta.</strong> Works best on desktop Chrome or Edge.
+          Phones: Chrome (Android) or Safari 16.4+ (iPhone), short clips under 60MB. The first video
           downloads about 40MB of AI files once.
         </p>
       )}
 
-      {error && <p className="rounded-lg bg-red-50 p-3 text-center text-red-700">{error}</p>}
+      {error && (
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-center text-sm text-red-200">{error}</p>
+      )}
 
       {video && (
-        <div className="space-y-3">
+        <div className="fade-up space-y-3">
           {warnings.map((w) => (
-            <p key={w} className="rounded-lg bg-yellow-50 p-3 text-center text-sm text-yellow-800">
+            <p key={w} className="rounded-xl border border-amber-300/30 bg-amber-300/10 p-3 text-center text-sm text-amber-200">
               {w}
             </p>
           ))}
-          <iframe
-            key={video.key}
-            ref={iframeRef}
-            src={ENGINE_URL}
-            onLoad={sendFileToEngine}
-            title="Video watermark remover"
-            style={{ height: frameHeight }}
-            className="w-full rounded-xl border-0"
-          />
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-2 sm:p-3">
+            <iframe
+              key={video.key}
+              ref={iframeRef}
+              src={ENGINE_URL}
+              onLoad={sendFileToEngine}
+              title="Video watermark remover"
+              style={{ height: frameHeight }}
+              className="w-full rounded-xl border-0"
+            />
+          </div>
         </div>
       )}
     </div>

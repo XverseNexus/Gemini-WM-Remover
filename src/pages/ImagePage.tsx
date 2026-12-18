@@ -25,10 +25,16 @@ const FAQ = [
 
 export default function ImagePage() {
   return (
-    <div className="space-y-10">
-      <section className="space-y-3 text-center">
-        <h1 className="text-3xl font-bold sm:text-4xl">Gemini Image Watermark Remover</h1>
-        <p className="mx-auto max-w-2xl text-gray-600">
+    <div className="space-y-12">
+      <section className="space-y-4 text-center">
+        <span className="chip fade-up">
+          <span className="chip-dot" />
+          Image Remover
+        </span>
+        <h1 className="fade-up font-display text-2xl leading-tight tracking-wide sm:text-4xl">
+          Gemini Image <span className="text-gold">Watermark Remover</span>
+        </h1>
+        <p className="fade-up mx-auto max-w-2xl text-mist-300">
           Drop an image from Gemini or Nano Banana and get a clean PNG. Free, private, and it works
           in your browser on phone or desktop.
         </p>
@@ -36,30 +42,30 @@ export default function ImagePage() {
 
       <ImageTool />
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">For the best result</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700">
+      <section className="glass p-7">
+        <h2 className="font-display text-sm tracking-wide text-gold-300">For the best result</h2>
+        <ul className="mt-4 space-y-2.5 text-sm text-mist-300">
           <li>Use the original image you downloaded from Gemini, not a screenshot.</li>
           <li>Avoid re-saving, resizing or sending it through chat apps before cleaning it.</li>
           <li>Keep your original file. The tool saves the result as a new PNG.</li>
         </ul>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Questions</h2>
-        <div className="divide-y rounded-xl border">
+      <section className="space-y-4">
+        <h2 className="font-display text-lg tracking-wide">Questions</h2>
+        <div className="faq glass divide-y divide-white/10">
           {FAQ.map((item) => (
-            <details key={item.q} className="group p-4">
-              <summary className="cursor-pointer font-medium">{item.q}</summary>
-              <p className="mt-2 text-sm text-gray-700">{item.a}</p>
+            <details key={item.q} className="p-5">
+              <summary className="font-medium">{item.q}</summary>
+              <p className="mt-3 text-sm text-mist-300">{item.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-mist-400">
         Have a video instead? Try the{" "}
-        <a href="/video" className="font-medium text-blue-600 underline">Video Remover</a>.
+        <a href="/video" className="font-medium text-gold-400 underline">Video Remover</a>.
       </p>
     </div>
   )

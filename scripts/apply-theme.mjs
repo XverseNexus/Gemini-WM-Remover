@@ -1,7 +1,8 @@
 // Build me chalta hai (patch-video-ui.mjs ke baad). Do kaam:
 //  1) Video engine page (iframe) ko dark + gold theme deta hai, taaki site ke saath ek jaisa dikhe.
 //  2) Static legal pages (privacy, terms, credits) ko wahi dark theme + favicon deta hai.
-import { readFile, writeFile } from "node:fs/promises"
+//  3) Fonts (SIL OFL 1.1) ke licence text files site ke saath /licenses/ me rakhta hai.
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -85,4 +86,12 @@ for (const file of ["privacy.html", "terms.html", "credits.html"]) {
   await writeFile(p, injectBeforeHead(html, LEGAL_THEME, file), "utf8")
 }
 
-console.log("Theme applied: video engine + legal pages")
+// ---------------------------------------------------------------------------
+// 3) Font licences (OFL ki shart: licence text har copy ke saath jaana chahiye)
+// ---------------------------------------------------------------------------
+const licDir = path.join(dist, "licenses")
+await mkdir(licDir, { recursive: true })
+await copyFile(path.join(root, "node_modules", "@fontsource", "michroma", "LICENSE"), path.join(licDir, "michroma-OFL.txt"))
+await copyFile(path.join(root, "node_modules", "@fontsource-variable", "inter", "LICENSE"), path.join(licDir, "inter-OFL.txt"))
+
+console.log("Theme applied: video engine + legal pages + font licences")

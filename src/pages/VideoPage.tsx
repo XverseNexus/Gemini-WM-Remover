@@ -25,15 +25,16 @@ const FAQ = [
 
 export default function VideoPage() {
   return (
-    <div className="space-y-10">
-      <section className="space-y-3 text-center">
-        <h1 className="text-3xl font-bold sm:text-4xl">
-          Gemini and Veo Video Watermark Remover{" "}
-          <span className="ml-1 rounded bg-amber-100 px-2 py-0.5 align-middle text-sm font-medium text-amber-900">
-            Beta
-          </span>
+    <div className="space-y-12">
+      <section className="space-y-4 text-center">
+        <span className="chip fade-up">
+          <span className="chip-dot" />
+          Video Remover &middot; Beta
+        </span>
+        <h1 className="fade-up font-display text-2xl leading-tight tracking-wide sm:text-4xl">
+          Gemini and Veo <span className="text-gold">Video Watermark Remover</span>
         </h1>
-        <p className="mx-auto max-w-2xl text-gray-600">
+        <p className="fade-up mx-auto max-w-2xl text-mist-300">
           Drop a video from Gemini or Veo. The watermark is detected and removed automatically, and
           your audio is kept. Free and private: nothing is uploaded.
         </p>
@@ -41,21 +42,21 @@ export default function VideoPage() {
 
       <VideoTool />
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Questions</h2>
-        <div className="divide-y rounded-xl border">
+      <section className="space-y-4">
+        <h2 className="font-display text-lg tracking-wide">Questions</h2>
+        <div className="faq glass divide-y divide-white/10">
           {FAQ.map((item) => (
-            <details key={item.q} className="group p-4">
-              <summary className="cursor-pointer font-medium">{item.q}</summary>
-              <p className="mt-2 text-sm text-gray-700">{item.a}</p>
+            <details key={item.q} className="p-5">
+              <summary className="font-medium">{item.q}</summary>
+              <p className="mt-3 text-sm text-mist-300">{item.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-mist-400">
         Have an image instead? Try the{" "}
-        <a href="/image" className="font-medium text-blue-600 underline">Image Remover</a>.
+        <a href="/image" className="font-medium text-gold-400 underline">Image Remover</a>.
       </p>
     </div>
   )

@@ -7,6 +7,8 @@ export type ProcessResult = {
   skipReason: string | null
   width: number
   height: number
+  elapsedMs: number
+  region: { x: number; y: number; size: number } | null
 }
 
 // Chrome/Edge me package OffscreenCanvas return karta hai (convertToBlob),
@@ -34,8 +36,15 @@ export async function removeFromFile(file: File): Promise<ProcessResult> {
     img.src = srcUrl
     await img.decode()
 
+    const t0 = performance.now()
     const { canvas, meta } = await removeWatermarkFromImage(img)
     const blob = await canvasToPngBlob(canvas)
+    const elapsedMs = Math.round(performance.now() - t0)
+
+    // Engine ne jo asli me detect kiya wahi report me dikhate hain
+    const p = meta?.position
+    const size = Number(p?.width ?? p?.size ?? 0)
+    const region = p && size > 0 ? { x: Number(p.x), y: Number(p.y), size } : null
 
     return {
       blob,
@@ -44,6 +53,8 @@ export async function removeFromFile(file: File): Promise<ProcessResult> {
       skipReason: meta?.skipReason ?? null,
       width: canvas.width,
       height: canvas.height,
+      elapsedMs,
+      region,
     }
   } finally {
     URL.revokeObjectURL(srcUrl)

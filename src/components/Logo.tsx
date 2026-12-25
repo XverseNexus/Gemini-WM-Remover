@@ -1,20 +1,28 @@
-// Scan-reticle + diamond. Gemini ka sparkle (Google ka logo) jaan-boojh ke use nahi kiya.
+// Xwerse "X" mark: safed X, kinaaron pe sunehri glow (channel logo se inspired)
 export default function Logo({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      style={{ filter: "drop-shadow(0 0 5px rgba(230,207,58,0.65))" }}
+    >
       <defs>
-        <linearGradient id="logo-g" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#f6ee9b" />
-          <stop offset="1" stopColor="#a8920f" />
+        <linearGradient id="x-g" x1="5" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#f6f3d6" />
+          <stop offset="1" stopColor="#e6cf3a" />
         </linearGradient>
       </defs>
       <path
-        d="M4 11V6a2 2 0 0 1 2-2h5M21 4h5a2 2 0 0 1 2 2v5M28 21v5a2 2 0 0 1-2 2h-5M11 28H6a2 2 0 0 1-2-2v-5"
-        stroke="url(#logo-g)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
+        d="M5 5h6.2l4.8 7.2L20.8 5H27l-7.9 11L27 27h-6.2L16 19.8 11.2 27H5l7.9-11z"
+        fill="url(#x-g)"
+        stroke="#e6cf3a"
+        strokeWidth="0.8"
+        strokeLinejoin="round"
       />
-      <path d="M16 9l7 7-7 7-7-7z" fill="url(#logo-g)" />
     </svg>
   )
 }

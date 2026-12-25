@@ -50,7 +50,7 @@ export default function VideoTool() {
       setError(
         <>
           {support.reason ?? "Video is not supported on this device."} Images still work everywhere:
-          try the <a href="/image" className="font-medium underline">Image Remover</a>.
+          try the <a href="/gemini-watermark-remover/image" className="font-medium underline">Image Remover</a>.
         </>
       )
       return
@@ -69,7 +69,7 @@ export default function VideoTool() {
       setError(
         <>
           This looks like an image. Please use the{" "}
-          <a href="/image" className="font-medium underline">Image Remover</a>.
+          <a href="/gemini-watermark-remover/image" className="font-medium underline">Image Remover</a>.
         </>
       )
     } else {
@@ -98,7 +98,7 @@ export default function VideoTool() {
       {videoSupport && !videoSupport.ok ? (
         <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-sm text-mist-300">
           <strong className="text-white">Video is not available on this device:</strong> {videoSupport.reason}{" "}
-          <a href="/image" className="font-medium text-gold-400 underline">Image Remover</a> works everywhere.
+          <a href="/gemini-watermark-remover/image" className="font-medium text-gold-400 underline">Image Remover</a> works everywhere.
         </p>
       ) : (
         <p className="rounded-xl border border-gold-500/30 bg-gold-500/[0.06] p-3 text-center text-sm text-gold-200">

@@ -1,0 +1,60 @@
+{
+  "site": {
+    "name": "Xwerse",
+    "tagline": "Free tools that run in your browser"
+  },
+  "categories": [
+    { "id": "media", "label": "Image and Video" }
+  ],
+  "tools": [
+    {
+      "slug": "gemini-watermark-remover",
+      "name": "Gemini Watermark Remover",
+      "short": "Remove the visible Gemini watermark from images and videos. Free and private.",
+      "category": "media",
+      "tags": ["Image", "Video"],
+      "icon": "scan",
+      "path": "/gemini-watermark-remover",
+      "added": "2026-12-18",
+      "tabs": [
+        { "label": "Overview", "path": "/gemini-watermark-remover" },
+        { "label": "Image", "path": "/gemini-watermark-remover/image" },
+        { "label": "Video", "path": "/gemini-watermark-remover/video" }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "component": "home",
+      "title": "Xwerse - Free Online Tools That Run in Your Browser",
+      "description": "Xwerse is a growing set of free, private tools for images, video and more. Everything runs on your device, so your files are never uploaded.",
+      "h1": "Xwerse: free tools that run in your browser",
+      "text": "Free, private tools. Your files are processed on your own device and never uploaded."
+    },
+    {
+      "path": "/gemini-watermark-remover",
+      "component": "gwr-overview",
+      "title": "Gemini Watermark Remover - Free Image and Video Tool | Xwerse",
+      "description": "Remove the visible Gemini watermark from images and videos. Free, private and runs in your browser on phone or desktop. No uploads.",
+      "h1": "Gemini Watermark Remover",
+      "text": "Remove the visible Gemini watermark from images and videos. Everything runs on your device, so nothing is uploaded."
+    },
+    {
+      "path": "/gemini-watermark-remover/image",
+      "component": "gwr-image",
+      "title": "Gemini Image Watermark Remover - Free, Private | Xwerse",
+      "description": "Remove the visible Gemini and Nano Banana watermark from images. Free, private, works on phone and desktop. Your image is never uploaded.",
+      "h1": "Gemini Image Watermark Remover",
+      "text": "Drop an image from Gemini or Nano Banana and get a clean PNG. Free, private, and it runs in your browser."
+    },
+    {
+      "path": "/gemini-watermark-remover/video",
+      "component": "gwr-video",
+      "title": "Gemini and Veo Video Watermark Remover (Beta) | Xwerse",
+      "description": "Remove the visible Gemini and Veo watermark from videos, with audio kept. Free and private: processed in your browser, never uploaded. Beta.",
+      "h1": "Gemini and Veo Video Watermark Remover (Beta)",
+      "text": "Drop a video from Gemini or Veo. The watermark is detected and removed automatically in your browser, and your audio is kept."
+    }
+  ]
+}

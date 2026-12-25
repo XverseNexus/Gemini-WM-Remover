@@ -72,7 +72,7 @@ export default function ImageTool() {
       setError(
         <>
           This looks like a video. Please use the{" "}
-          <a href="/video" className="font-medium underline">Video Remover</a>.
+          <a href="/gemini-watermark-remover/video" className="font-medium underline">Video Remover</a>.
         </>
       )
     } else {
